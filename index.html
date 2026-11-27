@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎮 نئون آرکید</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{
+    font-family:Tahoma,sans-serif;
+    background:radial-gradient(circle at 50% 0%,#1a0033,#08080f 70%);
+    color:#e6e8f0;min-height:100vh;padding:16px;
+  }
+  .screen{max-width:520px;margin:0 auto;}
+  .hidden{display:none!important;}
+  h1{
+    text-align:center;font-size:1.8rem;margin:12px 0 8px;
+    background:linear-gradient(90deg,#00e5ff,#ff2d95,#a855f7);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .subtitle{text-align:center;color:#7a7f99;font-size:.9rem;margin-bottom:20px;}
+  .panel{
+    background:#11121d;border:1px solid #1e2030;border-radius:16px;
+    padding:20px;margin-bottom:14px;
+  }
+  label{font-size:.85rem;color:#8899aa;display:block;margin-bottom:6px;}
+  input{
+    font-family:inherit;font-size:1rem;padding:12px;
+    border-radius:10px;border:1px solid #2a3a4a;
+    background:#0a0e17;color:#e6e8f0;width:100%;margin-bottom:12px;
+  }
+  button{
+    font-family:inherit;font-size:1rem;padding:12px 16px;border-radius:12px;
+    border:none;background:linear-gradient(135deg,#00e5ff,#a855f7);
+    color:#000;font-weight:bold;cursor:pointer;width:100%;margin-bottom:8px;
+  }
+  button:disabled{opacity:.4;cursor:not-allowed;}
+  button:hover:not(:disabled){opacity:.85;}
+  button.secondary{
+    background:#1e2030;color:#e6e8f0;border:1px solid #2a3a4a;
+  }
+  button.danger{background:#3a0f1a;color:#ff6b8a;border:1px solid #ff2d95;}
+  .divider{border-top:1px solid #1e2030;margin:14px 0;}
+  #toast{
+    position:fixed;top:0;left:0;right:0;padding:10px;text-align:center;
+    font-size:.85rem;background:#11151f;color:#ffd60a;z-index:999;
+    transform:translateY(-100%);transition:transform .3s;
+  }
+  #toast.show{transform:translateY(0);}
+  #toast.err{background:#3a0f1a;color:#ff6b8a;}
+  #toast.ok{background:#0f3a1a;color:#6bff9c;}
+  .room-code{
+    text-align:center;font-size:1.6rem;font-weight:bold;color:#00e5ff;
+    letter-spacing:4px;padding:12px;background:#0a0e17;
+    border-radius:12px;margin-bottom:14px;
+  }
+  .player-item{
+    padding:10px 14px;background:#1e2030;border-radius:10px;
+    margin-bottom:6px;color:#e6e8f0;font-size:.9rem;
+  }
+  .game-header{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:12px;background:#11121d;border-radius:12px;
+    margin-bottom:14px;border:1px solid #1e2030;
+  }
+  .exit-btn{
+    background:#3a0f1a;color:#ff6b8a;border:1px solid #ff2d95;
+    padding:6px 14px;border-radius:10px;cursor:pointer;
+    font-size:.85rem;width:auto;margin:0;
+  }
+  #gameContent{background:#11121d;border-radius:16px;padding:16px;border:1px solid #1e2030;}
+  .result{
+    text-align:center;font-size:1.3rem;color:#00e5ff;font-weight:bold;
+    padding:16px;margin:12px 0;
+    background:#00e5ff11;border-radius:12px;border:1px solid #00e5ff33;
+  }
+  .turn-info{
+    text-align:center;padding:10px;color:#ffd60a;
+    font-weight:bold;margin-top:12px;
+  }
+  .score{
+    display:inline-block;padding:6px 12px;border-radius:20px;
+    background:#1e2030;margin:2px;font-size:.85rem;color:#8899aa;
+  }
+  .score.active{background:#00e5ff22;color:#00e5ff;border:1px solid #00e5ff;}
+
+  /* Tic-tac-toe */
+  .ttt-scores{text-align:center;margin-bottom:12px;}
+  .ttt-board{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+    max-width:320px;margin:0 auto 12px;
+  }
+  .ttt-cell{
+    aspect-ratio:1;font-size:2.5rem;background:#0a0e17;
+    border:2px solid #1e2030;border-radius:12px;color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    padding:0;margin:0;
+  }
+  .ttt-cell:not(:disabled):hover{border-color:#00e5ff;}
+
+  /* Memory */
+  .memory-scores{text-align:center;margin-bottom:12px;}
+  .memory-grid{display:grid;gap:8px;margin:0 auto 12px;max-width:400px;}
+  .memory-card{
+    aspect-ratio:1;font-size:1.8rem;background:#1e2030;
+    border:1px solid #2a3d52;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;
+    color:#7a7f99;padding:0;margin:0;
+  }
+  .memory-card.shown{background:#00e5ff22;border-color:#00e5ff;color:#fff;}
+  .memory-card.matched{background:#a855f733;border-color:#a855f7;color:#a855f7;}
+
+  /* Ludo */
+  .ludo-players{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;}
+  .ludo-player{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:10px;border-radius:10px;background:#0a0e17;
+    border-right:4px solid #444;font-size:.9rem;
+  }
+  .ludo-player.active{background:#1e2030;}
+  .ludo-player .pieces{display:flex;gap:4px;flex-wrap:wrap;}
+  .piece{
+    padding:3px 8px;border-radius:6px;font-size:.75rem;
+    color:#000;font-weight:bold;
+  }
+
+  /* Uno */
+  .uno-opponents{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:14px;}
+  .uno-opp{
+    padding:8px 12px;background:#0a0e17;border-radius:10px;
+    font-size:.8rem;text-align:center;border:1px solid #1e2030;
+  }
+  .uno-opp.active{border-color:#00e5ff;background:#00e5ff11;}
+  .uno-opp .opp-name{color:#00e5ff;font-weight:bold;margin-bottom:4px;}
+  .uno-center{display:flex;gap:16px;justify-content:center;margin-bottom:14px;}
+  .uno-pile{text-align:center;}
+  .uno-card{
+    width:60px;height:88px;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:bold;font-size:1.2rem;color:#000;
+    box-shadow:0 4px 12px #0008;margin-bottom:4px;
+    cursor:pointer;
+  }
+  .uno-card.back{background:#1e2030;color:#8899aa;cursor:default;}
+  .uno-hand{
+    display:flex;gap:6px;overflow-x:auto;padding:8px;
+    background:#0a0e17;border-radius:12px;margin-bottom:12px;
+  }
+  .uno-hand .uno-card{flex-shrink:0;width:52px;height:78px;font-size:1rem;}
+  .uno-card.playable{box-shadow:0 0 0 3px #00e5ff;}
+  .pile-label{font-size:.7rem;color:#8899aa;text-align:center;}
+  .uno-current{text-align:center;color:#ffd60a;font-weight:bold;margin-bottom:12px;}
+
+  /* 2048 */
+  .g2048-board{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+    max-width:340px;margin:0 auto 12px;background:#0a0e17;
+    padding:8px;border-radius:12px;
+  }
+  .g2048-cell{
+    aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+    font-size:1.3rem;font-weight:bold;border-radius:10px;
+    background:#1e2030;color:#e6e8f0;
+  }
+  .g2048-cell.empty{background:#0a0e17;}
+  .tile-2{background:#2a3d52;color:#fff;}
+  .tile-4{background:#3a4d62;color:#fff;}
+  .tile-8{background:#00e5ff;color:#000;}
+  .tile-16{background:#00b8d4;color:#000;}
+  .tile-32{background:#a855f7;color:#fff;}
+  .tile-64{background:#ff2d95;color:#fff;}
+  .tile-128{background:#ffd60a;color:#000;font-size:1.1rem;}
+  .tile-256,.tile-512,.tile-1024,.tile-2048{
+    background:#ffd60a;color:#000;font-size:1rem;
+  }
+  .g2048-score{text-align:center;font-size:1.2rem;color:#00e5ff;font-weight:bold;margin-bottom:12px;}
+  .g2048-controls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:340px;margin:0 auto;}
+  .g2048-controls button{padding:12px 6px;font-size:1.2rem;}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- ============ LOBBY ============ -->
+<div class="screen" id="lobby">
+  <h1>🎮 نئون آرکید</h1>
+  <p class="subtitle">۵ بازی · تا ۴ نفر · روی یک یا چند گوشی</p>
+  <div class="panel">
+    <label>اسمت چیه؟</label>
+    <input id="nameInput" placeholder="بازیکن" value="بازیکن">
+    <button onclick="startLocalMode()">🎯 بازی محلی (یک گوشی)</button>
+    <button onclick="createOnlineRoom()">🌐 ساخت اتاق آنلاین</button>
+    <div class="divider"></div>
+    <label>کد اتاق ۴ حرفی</label>
+    <input id="codeInput" placeholder="مثلاً AB3D" maxlength="4" style="text-transform:uppercase">
+    <button onclick="joinOnlineRoom()" class="secondary">🚪 ورود به اتاق</button>
+  </div>
+</div>
+
+<!-- ============ SELECT GAME ============ -->
+<div class="screen hidden" id="select">
+  <h1 id="selectTitle">انتخاب بازی</h1>
+  <div class="panel">
+    <button onclick="selectGame('tictactoe')">⭕ دوز (۲ نفر)</button>
+    <button onclick="selectGame('memory')">🧩 حافظه (۲-۴ نفر)</button>
+    <button onclick="selectGame('ludo')">🎲 منچ (۲-۴ نفر)</button>
+    <button onclick="selectGame('uno')">🎴 اونو (۲-۴ نفر)</button>
+    <button onclick="selectGame('game2048')" id="btn2048">🔢 ۲۰۴۸ (۱ نفر)</button>
+  </div>
+  <div class="panel hidden" id="playerCountBox">
+    <label>چند نفر؟</label>
+    <button onclick="setPlayerCount(1)">۱ نفر</button>
+    <button onclick="setPlayerCount(2)">۲ نفر</button>
+    <button onclick="setPlayerCount(3)">۳ نفر</button>
+    <button onclick="setPlayerCount(4)">۴ نفر</button>
+  </div>
+</div>
+
+<!-- ============ ROOM ============ -->
+<div class="screen hidden" id="room">
+  <h1>اتاق آنلاین</h1>
+  <div class="panel">
+    <div class="room-code" id="roomCode">----</div>
+    <label>بازیکنان:</label>
+    <div id="roomPlayers"></div>
+    <button onclick="hostGoToSelect()" id="hostStartBtn" class="primary">انتخاب بازی ▶️</button>
+    <p class="subtitle" id="waitMsg">منتظر بازیکنان...</p>
+  </div>
+</div>
+
+<!-- ============ GAME ============ -->
+<div class="screen hidden" id="game">
+  <div class="game-header">
+    <span id="gameTitle">بازی</span>
+    <button onclick="exitGame()" class="exit-btn">✕ خروج</button>
+  </div>
+  <div id="gameContent"></div>
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<script>
+/* ==================== STATE ==================== */
+const App = {
+  mode: null,       // 'local' | 'host' | 'guest'
+  gameType: null,
+  gameState: null,
+  players: [],
+  myIdx: 0,
+  peer: null,
+  hostConn: null,
+  conns: [],
+  roomCode: null,
+  pendingGameType: null
+};
+
+/* ==================== UI ==================== */
+function $(id){ return document.getElementById(id); }
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
+  $(id).classList.remove('hidden');
+}
+function toast(msg, type=''){
+  const t=$('toast');
+  t.textContent=msg;
+  t.className='show '+type;
+  clearTimeout(window.__t);
+  window.__t=setTimeout(()=>t.className='',4000);
+}
+
+/* ==================== LOCAL MODE ==================== */
+function startLocalMode(){
+  App.mode='local';
+  App.players=[{name:$('nameInput').value.trim()||'بازیکن ۱'}];
+  App.myIdx=0;
+  App.pendingGameType=null;
+  show('select');
+  $('selectTitle').textContent='انتخاب بازی (محلی)';
+  $('playerCountBox').classList.add('hidden');
+  $('btn2048').style.display='block';
+}
+
+function selectGame(type){
+  if(App.mode==='local'){
+    if(type==='game2048'){ setPlayerCount(1,type); return; }
+    App.pendingGameType=type;
+    $('select').querySelectorAll('.panel')[0].classList.add('hidden');
+    $('playerCountBox').classList.remove('hidden');
+  } else if(App.mode==='host'){
+    startHostGame(type);
+  }
+}
+
+function setPlayerCount(n, type){
+  const t = type || App.pendingGameType;
+  if(!t) return;
+  App.players=[];
+  for(let i=0;i<n;i++){
+    const name = i===0 ? ($('nameInput').value.trim()||'بازیکن ۱') : 'بازیکن '+(i+1);
+    App.players.push({name, idx:i});
+  }
+  App.gameType=t;
+  App.gameState=GAMES[t].init(App.players);
+  App.myIdx=0;
+  show('game');
+  $('gameTitle').textContent=GAMES[t].name;
+  renderGame();
+}
+
+/* ==================== ONLINE: HOST ==================== */
+function createOnlineRoom(){
+  if(typeof Peer === 'undefined'){
+    toast('کتابخانه PeerJS بارگذاری نشد، اینترنت را چک کن', 'err');
+    return;
+  }
+  const name=$('nameInput').value.trim()||'میزبان';
+  App.mode='host';
+  App.myIdx=0;
+  App.players=[{name, idx:0}];
+  App.conns=[];
+  App.roomCode=Math.random().toString(36).slice(2,6).toUpperCase();
+  
+  try{
+    App.peer = new Peer('na-arcade-'+App.roomCode, {debug:0});
+  }catch(e){ toast('خطا: '+e.message, 'err'); return; }
+  
+  App.peer.on('open', ()=>{
+    show('room');
+    $('roomCode').textContent=App.roomCode;
+    updateRoomView();
+    toast('اتاق ساخته شد! کد را به دوستانت بده', 'ok');
+  });
+  
+  App.peer.on('error', (err)=>{
+    toast('خطای شبکه: '+err.type+' — دوباره تلاش کن', 'err');
+    App.peer=null;
+    show('lobby');
+  });
+  
+  App.peer.on('connection', (conn)=>{
+    conn.on('open', ()=>{
+      if(App.players.length>=4){
+        conn.send({type:'full'});
+        setTimeout(()=>conn.close(),500);
+        return;
+      }
+      const idx=App.players.length;
+      const guest={conn, idx, name:'در انتظار...'};
+      App.conns.push(guest);
+      App.players.push({name:'در انتظار...', idx});
+      updateRoomView();
+      
+      conn.on('data', (data)=>{
+        if(data.type==='hello'){
+          guest.name=data.name;
+          App.players[idx].name=data.name;
+          updateRoomView();
+          broadcastState();
+        } else if(data.type==='action'){
+          applyRemoteAction(data.action, idx);
+        }
+      });
+      
+      conn.on('close', ()=>{
+        const gIdx = guest.idx;
+        App.conns=App.conns.filter(c=>c!==guest);
+        App.players=App.players.filter((p,i)=>i!==gIdx);
+        App.players.forEach((p,i)=>p.idx=i);
+        App.conns.forEach((c,i)=>c.idx=i);
+        updateRoomView();
+        if(App.gameState && App.mode==='host'){
+          broadcastState();
+        }
+      });
+    });
+  });
+}
+
+function updateRoomView(){
+  const el=$('roomPlayers');
+  if(!el) return;
+  el.innerHTML = App.players.map(p=>
+    `<div class="player-item">👤 ${p.name}</div>`
+  ).join('');
+  $('waitMsg').textContent = App.players.length < 2
+    ? 'منتظر بازیکنان...'
+    : `${App.players.length} بازیکن آماده‌اند`;
+}
+
+function hostGoToSelect(){
+  App.pendingGameType=null;
+  show('select');
+  $('selectTitle').textContent='انتخاب بازی برای اتاق';
+  $('select').querySelectorAll('.panel')[0].classList.remove('hidden');
+  $('playerCountBox').classList.add('hidden');
+  $('btn2048').style.display='none';
+}
+
+function startHostGame(type){
+  const g=GAMES[type];
+  if(App.players.length<g.minPlayers){
+    toast(`حداقل ${g.minPlayers} بازیکن نیاز است`, 'err');
+    return;
+  }
+  if(App.players.length>g.maxPlayers){
+    toast(`حداکثر ${g.maxPlayers} بازیکن`, 'err');
+    return;
+  }
+  App.gameType=type;
+  App.gameState=g.init(App.players);
+  show('game');
+  $('gameTitle').textContent=g.name;
+  broadcastState();
+  renderGame();
+}
+
+/* ==================== ONLINE: GUEST ==================== */
+function joinOnlineRoom(){
+  if(typeof Peer === 'undefined'){
+    toast('کتابخانه PeerJS بارگذاری نشد، اینترنت را چک کن', 'err');
+    return;
+  }
+  const name=$('nameInput').value.trim()||'مهمان';
+  const code=$('codeInput').value.trim().toUpperCase();
+  if(!code || code.length!==4){
+    toast('کد ۴ حرفی وارد کن', 'err');
+    return;
+  }
+  
+  App.mode='guest';
+  App.roomCode=code;
+  
+  try{
+    App.peer = new Peer({debug:0});
+  }catch(e){ toast('خطا: '+e.message, 'err'); return; }
+  
+  App.peer.on('open', ()=>{
+    App.hostConn = App.peer.connect('na-arcade-'+code, {reliable:true});
+    
+    App.hostConn.on('open', ()=>{
+      App.hostConn.send({type:'hello', name});
+      toast('وصل شدی، منتظر میزبان...', 'ok');
+    });
+    
+    App.hostConn.on('data', (data)=>{
+      if(data.type==='full'){
+        toast('اتاق پر است', 'err');
+        setTimeout(()=>location.reload(), 1500);
+      } else if(data.type==='state'){
+        App.players=data.players;
+        App.myIdx=data.yourIdx;
+        App.gameType=data.gameType;
+        App.gameState=data.gameState;
+        
+        if(App.gameType && App.gameState){
+          show('game');
+          $('gameTitle').textContent=GAMES[App.gameType].name;
+          renderGame();
+        } else {
+          show('room');
+          $('roomCode').textContent=code;
+          $('hostStartBtn').style.display='none';
+          $('waitMsg').textContent='منتظر شروع توسط میزبان...';
+          updateRoomView();
+        }
+      }
+    });
+    
+    App.hostConn.on('error', (err)=>{
+      toast('خطا در اتصال: '+err.type, 'err');
+    });
+  });
+  
+  App.peer.on('error', (err)=>{
+    toast('خطا: '+err.type+' — کد را چک کن یا دوباره تلاش کن', 'err');
+  });
+}
+
+/* ==================== NETWORK HELPERS ==================== */
+function broadcastState(){
+  if(App.mode!=='host') return;
+  App.conns.forEach(({conn, idx})=>{
+    try{
+      conn.send({
+        type:'state',
+        players: App.players,
+        gameType: App.gameType,
+        gameState: App.gameState,
+        yourIdx: idx
+      });
+    }catch(e){}
+  });
+}
+
+function applyRemoteAction(action, playerIdx){
+  if(App.mode!=='host' || !App.gameType) return;
+  const game=GAMES[App.gameType];
+  const newState=game.apply(App.gameState, action, playerIdx);
+  if(!newState) return;
+  App.gameState=newState;
+  broadcastState();
+  renderGame();
+}
+
+/* ==================== ACTION DISPATCH ==================== */
+function doAction(action){
+  if(!App.gameState || !App.gameType) return;
+  
+  if(App.mode==='guest'){
+    App.hostConn.send({type:'action', action});
+    return;
+  }
+  
+  let actingIdx;
+  if(App.mode==='local') actingIdx=App.gameState.turn;
+  else actingIdx=App.myIdx;
+  
+  const game=GAMES[App.gameType];
+  const newState=game.apply(App.gameState, action, actingIdx);
+  if(!newState) return;
+  App.gameState=newState;
+  
+  if(App.mode==='host') broadcastState();
+  renderGame();
+}
+
+/* ==================== RENDER ==================== */
+function renderGame(){
+  if(!App.gameType || !App.gameState) return;
+  let perspective;
+  if(App.mode==='local') perspective=App.gameState.turn;
+  else perspective=App.myIdx;
+  
+  const game=GAMES[App.gameType];
+  $('gameContent').innerHTML=game.render(App.gameState, perspective, App.mode);
+}
+
+function exitGame(){
+  if(App.peer){
+    try{ App.peer.destroy(); }catch(e){}
+  }
+  location.reload();
+}
+
+/* ==================== MEMORY RESET TIMER ==================== */
+let memoryResetTimer=null;
+function scheduleMemoryReset(){
+  if(memoryResetTimer) return;
+  memoryResetTimer=setTimeout(()=>{
+    memoryResetTimer=null;
+    const s=App.gameState;
+    if(!s || App.gameType!=='memory') return;
+    if(!s.lock || s.flipped.length!==2) return;
+    const ns=JSON.parse(JSON.stringify(s));
+    ns.deck[ns.flipped[0]].revealed=false;
+    ns.deck[ns.flipped[1]].revealed=false;
+    ns.flipped=[];
+    ns.lock=false;
+    ns.turn=(ns.turn+1)%ns.players.length;
+    App.gameState=ns;
+    if(App.mode==='host') broadcastState();
+    renderGame();
+  }, 900);
+}
+
+/* ==================== GAMES ==================== */
+const GAMES = {};
+
+/* ---------- Tic-Tac-Toe (دوز) ---------- */
+GAMES.tictactoe = {
+  name:'⭕ دوز',
+  minPlayers:2, maxPlayers:2,
+  init(players){
+    return {
+      players: players.map(p=>p.name),
+      board: Array(9).fill(null),
+      turn: 0,
+      winner: null,
+      scores: [0,0]
+    };
+  },
+  apply(state, action, playerIdx){
+    if(state.winner!==null) return null;
+    if(state.turn!==playerIdx) return null;
+    if(state.board[action]!==null) return null;
+    const s=JSON.parse(JSON.stringify(state));
+    s.board[action]=playerIdx;
+    const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    for(const [a,b,c] of lines){
+      if(s.board[a]!==null && s.board[a]===s.board[b] && s.board[b]===s.board[c]){
+        s.winner=s.board[a];
+        s.scores[s.winner]++;
+        return s;
+      }
+    }
+    if(s.board.every(x=>x!==null)){ s.winner=-1; return s; }
+    s.turn=1-s.turn;
+    return s;
+  },
+  render(state, myIdx, mode){
+    const isLocal=mode==='local';
+    const canInteract=isLocal || state.turn===myIdx;
+    
+    let html='<div class="ttt-scores">';
+    state.players.forEach((p,i)=>{
+      html+=`<span class="score ${state.turn===i && state.winner===null?'active':''}">${p}: ${state.scores[i]}</span>`;
+    });
+    html+='</div>';
+    
+    html+='<div class="ttt-board">';
+    state.board.forEach((cell,i)=>{
+      const sym = cell===null ? '' : (cell===0 ? '❌' : '⭕');
+      const disabled = cell!==null || state.winner!==null || !canInteract;
+      html+=`<button class="ttt-cell" onclick="doAction(${i})" ${disabled?'disabled':''}>${sym}</button>`;
+    });
+    html+='</div>';
+    
+    if(state.winner===-1) html+='<div class="result">مساوی! 🤝</div>';
+    else if(state.winner!==null) html+=`<div class="result">🎉 ${state.players[state.winner]} برد!</div>`;
+    else html+=`<div class="turn-info">نوبت: ${state.players[state.turn]}</div>`;
+    
+    return html;
+  }
+};
+
+/* ---------- Memory (حافظه) ---------- */
+GAMES.memory = {
+  name:'🧩 حافظه',
+  minPlayers:2, maxPlayers:4,
+  init(players){
+    const emojis=['🚀','🎮','🎯','💎','⚡','🔥','🌟','🎵','🏆','🎨','🎭','🎪'];
+    let n=8;
+    if(players.length<=2) n=6;
+    if(players.length>=4) n=10;
+    const picked=emojis.slice(0,n);
+    const deck=[...picked, ...picked].sort(()=>Math.random()-0.5);
+    return {
+      players: players.map(p=>p.name),
+      deck: deck.map((v,i)=>({id:i, val:v, revealed:false, matched:false})),
+      flipped: [],
+      turn: 0,
+      scores: players.map(()=>0),
+      lock: false,
+      winner: undefined
+    };
+  },
+  apply(state, action, playerIdx){
+    if(state.turn!==playerIdx || state.lock) return null;
+    if(state.winner!==undefined) return null;
+    const idx=action;
+    if(state.deck[idx].revealed || state.deck[idx].matched) return null;
+    
+    const s=JSON.parse(JSON.stringify(state));
+    s.deck[idx].revealed=true;
+    s.flipped.push(idx);
+    
+    if(s.flipped.length===2){
+      const [a,b]=s.flipped;
+      if(s.deck[a].val===s.deck[b].val){
+        s.deck[a].matched=true;
+        s.deck[b].matched=true;
+        s.scores[playerIdx]++;
+        s.flipped=[];
+        if(s.deck.every(d=>d.matched)){
+          s.winner=s.scores.indexOf(Math.max(...s.scores));
+        }
+      } else {
+        s.lock=true;
+      }
+    }
+    return s;
+  },
+  render(state, myIdx, mode){
+    if(state.lock && state.flipped.length===2){
+      scheduleMemoryReset();
+    }
+    
+    let html='<div class="memory-scores">';
+    state.players.forEach((p,i)=>{
+      html+=`<span class="score ${state.turn===i?'active':''}">${p}: ${state.scores[i]}</span>`;
+    });
+    html+='</div>';
+    
+    const cols = state.deck.length<=12 ? 4 : 5;
+    html+=`<div class="memory-grid" style="grid-template-columns:repeat(${cols},1fr)">`;
+    state.deck.forEach((card,i)=>{
+      const show = card.revealed || card.matched;
+      const cls = `memory-card ${show?'shown':''} ${card.matched?'matched':''}`;
+      html+=`<button class="${cls}" onclick="doAction(${i})" ${show?'disabled':''}>${show?card.val:'❓'}</button>`;
+    });
+    html+='</div>';
+    
+    if(state.winner!==undefined){
+      html+=`<div class="result">🎉 ${state.players[state.winner]} برد!</div>`;
+    } else {
+      html+=`<div class="turn-info">نوبت: ${state.players[state.turn]}</div>`;
+    }
+    return html;
+  }
+};
+
+/* ---------- Ludo (منچ ساده) ---------- */
+GAMES.ludo = {
+  name:'🎲 منچ',
+  minPlayers:2, maxPlayers:4,
+  init(players){
+    const colors=['#00e5ff','#ff2d95','#a855f7','#ffd60a'];
+    return {
+      players: players.map(p=>p.name),
+      colors: colors.slice(0,players.length),
+      pieces: players.map(()=>[0,0,0,0]),
+      turn: 0,
+      dice: null,
+      rolled: false,
+      winner: null
+    };
+  },
+  apply(state, action, playerIdx){
+    if(state.winner!==null) return null;
+    if(state.turn!==playerIdx) return null;
+    const s=JSON.parse(JSON.stringify(state));
+    
+    if(action.type==='roll'){
+      if(s.rolled) return null;
+      s.dice=Math.floor(Math.random()*6)+1;
+      s.rolled=true;
+      
+      // check if any valid move
+      const pieces=s.pieces[playerIdx];
+      let canMove=false;
+      pieces.forEach(p=>{
+        if(s.dice===6 && p===0) canMove=true;
+        else if(p>0 && p<52) canMove=true;
+      });
+      
+      if(!canMove){
+        s.turn=(s.turn+1)%s.players.length;
+        s.dice=null;
+        s.rolled=false;
+      }
+      return s;
+    }
+    
+    if(action.type==='move'){
+      if(!s.rolled) return null;
+      const pi=action.pieceIdx;
+      const pieces=s.pieces[playerIdx];
+      const p=pieces[pi];
+      
+      if(s.dice===6 && p===0){
+        pieces[pi]=1;
+      } else if(p>0 && p<52){
+        pieces[pi]=Math.min(p+s.dice, 52);
+      } else {
+        return null;
+      }
+      
+      if(pieces.every(x=>x===52)){
+        s.winner=playerIdx;
+        return s;
+      }
+      
+      s.turn=(s.turn+1)%s.players.length;
+      s.dice=null;
+      s.rolled=false;
+      return s;
+    }
+    
+    return null;
+  },
+  render(state, myIdx, mode){
+    const isLocal=mode==='local';
+    const canInteract=isLocal || state.turn===myIdx;
+    const activeIdx=isLocal?state.turn:myIdx;
+    
+    let html='<div class="ludo-players">';
+    state.players.forEach((p,i)=>{
+      html+=`<div class="ludo-player ${state.turn===i?'active':''}" style="border-right-color:${state.colors[i]}">
+        <span style="color:${state.colors[i]};font-weight:bold">${p}</span>
+        <span class="pieces">${state.pieces[i].map((pos,j)=>{
+          const label = pos===0 ? '🏠' : pos===52 ? '🏁' : pos;
+          return `<span class="piece" style="background:${state.colors[i]}">${label}</span>`;
+        }).join('')}</span>
+      </div>`;
+    });
+    html+='</div>';
+    
+    if(state.winner!==null){
+      html+=`<div class="result">🎉 ${state.players[state.winner]} برد!</div>`;
+      return html;
+    }
+    
+    if(!canInteract){
+      html+=`<div class="turn-info">نوبت: ${state.players[state.turn]}</div>`;
+      return html;
+    }
+    
+    if(!state.rolled){
+      html+=`<button onclick="doAction({type:'roll'})">انداختن تاس 🎲</button>`;
+    } else {
+      html+=`<div class="dice-result" style="text-align:center;font-size:2rem;color:#00e5ff;margin:12px 0">🎲 ${state.dice}</div>`;
+      html+='<label>کدام مهره؟</label>';
+      state.pieces[activeIdx].forEach((p,i)=>{
+        const canMove = (state.dice===6 && p===0) || (p>0 && p<52);
+        if(canMove){
+          const label = p===0 ? 'خروج از خانه' : `موقعیت ${p}`;
+          html+=`<button onclick="doAction({type:'move',pieceIdx:${i}})">مهره ${i+1} — ${label}</button>`;
+        }
+      });
+    }
+    
+    html+=`<div class="turn-info">نوبت: ${state.players[state.turn]}</div>`;
+    return html;
+  }
+};
+
+/* ---------- Uno ---------- */
+GAMES.uno = {
+  name:'🎴 اونو',
+  minPlayers:2, maxPlayers:4,
+  init(players){
+    const colors=['R','Y','G','B'];
+    const deck=[];
+    colors.forEach(c=>{
+      deck.push({color:c, value:'0'});
+      for(let v=1;v<=9;v++){
+        deck.push({color:c, value:String(v)});
+        deck.push({color:c, value:String(v)});
+      }
+      ['skip','reverse','draw2'].forEach(v=>{
+        deck.push({color:c, value:v});
+        deck.push({color:c, value:v});
+      });
+    });
+    for(let i=0;i<4;i++){
+      deck.push({color:'W', value:'wild'});
+      deck.push({color:'W', value:'wild4'});
+    }
+    for(let i=deck.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [deck[i],deck[j]]=[deck[j],deck[i]];
+    }
+    
+    const hands=players.map(()=>[]);
+    for(let i=0;i<7;i++){
+      players.forEach((_,pi)=>{ hands[pi].push(deck.pop()); });
+    }
+    
+    // ensure start card is not wild
+    let idx=deck.findIndex(c=>c.color!=='W');
+    if(idx===-1) idx=deck.length-1;
+    const startCard=deck.splice(idx,1)[0];
+    
+    return {
+      players: players.map(p=>p.name),
+      hands,
+      deck,
+      discard: [startCard],
+      turn: 0,
+      direction: 1,
+      calledWild: null,
+      winner: null
+    };
+  },
+  apply(state, action, playerIdx){
+    if(state.winner!==null) return null;
+    if(state.turn!==playerIdx) return null;
+    const s=JSON.parse(JSON.stringify(state));
+    const hand=s.hands[playerIdx];
+    const top=s.discard[s.discard.length-1];
+    const n=s.players.length;
+    
+    if(action.type==='draw'){
+      if(s.deck.length===0 && s.discard.length>1){
+        const keep=s.discard.pop();
+        s.deck=s.discard.slice();
+        s.discard=[keep];
+        for(let i=s.deck.length-1;i>0;i--){
+          const j=Math.floor(Math.random()*(i+1));
+          [s.deck[i],s.deck[j]]=[s.deck[j],s.deck[i]];
+        }
+      }
+      if(s.deck.length>0) hand.push(s.deck.pop());
+      s.turn=(s.turn+s.direction+n)%n;
+      return s;
+    }
+    
+    if(action.type==='play'){
+      const cardIdx=action.cardIdx;
+      const card=hand[cardIdx];
+      if(!card) return null;
+      const canPlay=card.color==='W' || card.color===top.color || card.value===top.value;
+      if(!canPlay) return null;
+      
+      hand.splice(cardIdx,1);
+      let playedCard={...card};
+      
+      if(card.value==='wild' || card.value==='wild4'){
+        if(!action.color) return null;
+        playedCard.color=action.color;
+      }
+      s.discard.push(playedCard);
+      
+      if(card.value==='skip'){
+        s.turn=(s.turn+s.direction+n)%n;
+      } else if(card.value==='reverse'){
+        s.direction*=-1;
+        if(n===2){
+          s.turn=(s.turn+s.direction+n)%n;
+        }
+      } else if(card.value==='draw2'){
+        const next=(s.turn+s.direction+n)%n;
+        for(let i=0;i<2;i++){
+          if(s.deck.length===0) break;
+          s.hands[next].push(s.deck.pop());
+        }
+        s.turn=next;
+      } else if(card.value==='wild4'){
+        const next=(s.turn+s.direction+n)%n;
+        for(let i=0;i<4;i++){
+          if(s.deck.length===0) break;
+          s.hands[next].push(s.deck.pop());
+        }
+        s.turn=next;
+      }
+      
+      if(hand.length===0){
+        s.winner=playerIdx;
+        return s;
+      }
+      
+      s.turn=(s.turn+s.direction+n)%n;
+      return s;
+    }
+    
+    return null;
+  },
+  render(state, myIdx, mode){
+    const colorHex={R:'#ff2d95',Y:'#ffd60a',G:'#00e5ff',B:'#a855f7',W:'#888'};
+    const valLabel=v=>({skip:'🚫',reverse:'🔄',draw2:'+2',wild:'🌈',wild4:'+4🌈'}[v]||v);
+    const top=state.discard[state.discard.length-1];
+    const isLocal=mode==='local';
+    const activeIdx=isLocal?state.turn:myIdx;
+    const canInteract=isLocal || state.turn===myIdx;
+    
+    let html='';
+    
+    // opponents
+    html+='<div class="uno-opponents">';
+    state.hands.forEach((h,i)=>{
+      if(i===activeIdx) return;
+      html+=`<div class="uno-opp ${state.turn===i?'active':''}">
+        <div class="opp-name">${state.players[i]}</div>
+        <div class="opp-count">🂠 ${h.length}</div>
+      </div>`;
+    });
+    html+='</div>';
+    
+    // center
+    html+='<div class="uno-center">';
+    html+=`<div class="uno-pile">
+      <div class="uno-card" style="background:${colorHex[top.color]}">${valLabel(top.value)}</div>
+      <div class="pile-label">دیسکارد</div>
+    </div>`;
+    html+=`<div class="uno-pile">
+      <div class="uno-card back">🂠 ${state.deck.length}</div>
+      <div class="pile-label">دک</div>
+    </div>`;
+    html+='</div>';
+    
+    html+=`<div class="uno-current">نوبت: ${state.players[state.turn]}</div>`;
+    
+    if(state.winner!==null){
+      html+=`<div class="result">🎉 ${state.players[state.winner]} برد!</div>`;
+      return html;
+    }
+    
+    // hand
+    html+='<div class="uno-hand">';
+    state.hands[activeIdx].forEach((card,i)=>{
+      if(canInteract){
+        const playable=card.color==='W' || card.color===top.color || card.value===top.value;
+        html+=`<div class="uno-card ${playable?'playable':''}" 
+          style="background:${colorHex[card.color]}" 
+          onclick="playUno(${i}, ${card.color==='W'})">${valLabel(card.value)}</div>`;
+      } else {
+        html+=`<div class="uno-card back">🂠</div>`;
+      }
+    });
+    html+='</div>';
+    
+    if(canInteract && state.turn===activeIdx){
+      html+=`<button class="secondary" onclick="doAction({type:'draw'})">برداشتن کارت 🂠</button>`;
+    }
+    
+    return html;
+  }
+};
+
+function playUno(cardIdx, isWild){
+  let color=null;
+  if(isWild){
+    const pick = prompt('رنگ را انتخاب کن:\nR = قرمز (پینک)\nY = زرد\nG = فیروزه‌ای\nB = بنفش', 'R');
+    if(!pick) return;
+    color = pick.trim().toUpperCase();
+    if(!['R','Y','G','B'].includes(color)){
+      toast('رنگ نامعتبر', 'err');
+      return;
+    }
+  }
+  doAction({type:'play', cardIdx, color});
+}
+
+/* ---------- 2048 ---------- */
+GAMES.game2048 = {
+  name:'🔢 ۲۰۴۸',
+  minPlayers:1, maxPlayers:1,
+  init(players){
+    const s={
+      players: [players[0]?.name||'بازیکن'],
+      board: Array(16).fill(0),
+      score: 0,
+      over: false,
+      turn: 0
+    };
+    addTile(s); addTile(s);
+    return s;
+  },
+  apply(state, action, playerIdx){
+    if(state.over) return null;
+    const s=JSON.parse(JSON.stringify(state));
+    const before=s.board.join(',');
+    
+    const grid=[];
+    for(let i=0;i<4;i++) grid.push(s.board.slice(i*4, i*4+4));
+    
+    function slide(row){
+      const arr=row.filter(x=>x!==0);
+      const result=[];
+      let score=0;
+      for(let i=0;i<arr.length;i++){
+        if(i<arr.length-1 && arr[i]===arr[i+1]){
+          result.push(arr[i]*2);
+          score+=arr[i]*2;
+          i++;
+        } else {
+          result.push(arr[i]);
+        }
+      }
+      while(result.length<4) result.push(0);
+      return {row:result, score};
+    }
+    
+    function rotate(g, times){
+      let r=g.map(row=>[...row]);
+      for(let t=0;t<times;t++){
+        const n=[];
+        for(let i=0;i<4;i++){
+          n.push([]);
+          for(let j=0;j<4;j++) n[i].push(r[3-j][i]);
+        }
+        r=n;
+      }
+      return r;
+    }
+    
+    let g=grid;
+    const rot={left:0, up:1, right:2, down:3}[action.dir];
+    g=rotate(g, rot);
+    g=g.map(row=>{
+      const {row:nr, score}=slide(row);
+      s.score+=score;
+      return nr;
+    });
+    g=rotate(g, (4-rot)%4);
+    s.board=[].concat(...g);
+    
+    if(s.board.join(',')!==before){
+      addTile(s);
+    }
+    
+    // check over
+    if(s.board.every(x=>x!==0)){
+      const g2=[];
+      for(let i=0;i<4;i++) g2.push(s.board.slice(i*4,i*4+4));
+      let canMove=false;
+      for(let i=0;i<4;i++){
+        for(let j=0;j<4;j++){
+          if(i<3 && g2[i][j]===g2[i+1][j]) canMove=true;
+          if(j<3 && g2[i][j]===g2[i][j+1]) canMove=true;
+        }
+      }
+      if(!canMove) s.over=true;
+    }
+    return s;
+  },
+  render(state){
+    let html=`<div class="g2048-score">امتیاز: ${state.score}</div>`;
+    html+='<div class="g2048-board">';
+    state.board.forEach(cell=>{
+      const cls = cell===0 ? 'empty' : 'tile-'+Math.min(cell, 2048);
+      html+=`<div class="g2048-cell ${cls}">${cell||''}</div>`;
+    });
+    html+='</div>';
+    
+    if(state.over){
+      html+='<div class="result">بازی تمام! 💀</div>';
+      html+='<button onclick="restart2048()">دوباره 🔄</button>';
+    } else {
+      html+='<div class="g2048-controls">';
+      html+='<button onclick="doAction({dir:\'up\'})">⬆️</button>';
+      html+='<button onclick="doAction({dir:\'left\'})">⬅️</button>';
+      html+='<button onclick="doAction({dir:\'down\'})">⬇️</button>';
+      html+='<button onclick="doAction({dir:\'right\'})">➡️</button>';
+      html+='</div>';
+    }
+    return html;
+  }
+};
+
+function addTile(s){
+  const empty=s.board.map((v,i)=>v===0?i:-1).filter(i=>i>=0);
+  if(empty.length===0) return;
+  const idx=empty[Math.floor(Math.random()*empty.length)];
+  s.board[idx]=Math.random()<0.9?2:4;
+}
+
+function restart2048(){
+  App.gameState=GAMES.game2048.init(App.players);
+  renderGame();
+}
+
+/* Keyboard for 2048 */
+document.addEventListener('keydown', e=>{
+  if(App.gameType!=='game2048') return;
+  if(!App.gameState || App.gameState.over) return;
+  const map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
+  if(map[e.key]){
+    e.preventDefault();
+    doAction({dir:map[e.key]});
+  }
+});
+
+show('lobby');
+</script>
+</body>
+</html>
